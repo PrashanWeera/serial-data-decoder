@@ -54,11 +54,34 @@ TEST_F(DataCollectorTest, RegisterDataNotificationTest)
 // Test case to check if DataCollector correctly collects data
 TEST_F(DataCollectorTest, CollectDataTest) 
 {
-    std::string testDataString = "/\nA    :   1000 Kg\nB    :   2000 Kg\nC    :   3000 Kg\nD    :   4000 Kg\nTOTAL:  10000 Kg\n\\";
-    dataCollector.CollectData(testDataString);
-    testDataString = "/\nA    :   1000 Kg\nB    :   2000 Kg\nC    :   3000 Kg\nD    :   4000 Kg\nTOTAL:  10000 Kg\n";
-    dataCollector.CollectData(testDataString);
-    testDataString = "\\";
-    dataCollector.CollectData(testDataString);
-}
+    ScaleData tempData(0);
 
+    ASSERT_TRUE(dataCollector.RegisterDataNotification(
+        [&tempData](ScaleData data) {
+            tempData = std::move(data);
+        }
+    ));
+    std::string testDataString = "/\nA    :   1000 Kg\nB    :   2000 Kg\nC    :   3000 Kg\nD    :   4000 Kg\nTOTAL:  10000 Kg\n\\";
+    ScaleData expectedData(4);
+    expectedData.weight[0] = 1000;
+    expectedData.weight[1] = 2000;
+    expectedData.weight[2] = 3000;
+    expectedData.weight[3] = 4000;
+    expectedData.totalWeight = 10000;
+    dataCollector.CollectData(testDataString);
+    EXPECT_EQ(expectedData, tempData);
+
+    testDataString = "/\nA    :   2000 Kg\nB    :   2000 Kg\nC    :   3000 Kg\nTOTAL:  7000 Kg\n";
+    ScaleData expectedData2(3);
+    expectedData2.weight[0] = 2000;
+    expectedData2.weight[1] = 2000;
+    expectedData2.weight[2] = 3000;
+    expectedData2.totalWeight = 7000;
+    dataCollector.CollectData(testDataString);
+    EXPECT_EQ(expectedData2, tempData);
+
+    testDataString = "\\";
+    ScaleData expectedData3(0);                
+    dataCollector.CollectData(testDataString);
+    EXPECT_EQ(expectedData3, tempData);
+}       

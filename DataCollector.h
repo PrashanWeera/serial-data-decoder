@@ -23,7 +23,7 @@ struct ScaleData {
      *      channelcount: int, is the number of data channels that comes through serial port.
      * Output : None
     */
-    ScaleData(size_t count) : channelCount(count), weight(new int[channelCount]), totalWeight(0) {}
+    ScaleData(size_t count) : channelCount(count), weight(new int[channelCount]()), totalWeight(0) {}
 
     /**
      * Move constructor 
@@ -36,7 +36,10 @@ struct ScaleData {
      * Move assignment operator
     */
     ScaleData& operator=(ScaleData&& other) noexcept {
-        swap(*this, other);
+        if (this != &other) {
+            ScaleData temp(std::move(other));
+            swap(*this, temp);
+        }
         return *this;
     }
 
@@ -46,6 +49,34 @@ struct ScaleData {
     ~ScaleData() {
         delete[] weight;
     }
+
+    /**
+     * Equal operator
+    */
+    bool operator==(const ScaleData& other) const
+    {
+        if (channelCount != other.channelCount ||
+            totalWeight != other.totalWeight) {
+            return false;
+        }
+
+        if (weight == other.weight) {
+            return true;
+        }
+
+        if (weight == nullptr || other.weight == nullptr) {
+            return false;
+        }
+
+        for (size_t i = 0; i < channelCount; ++i) {
+            if (weight[i] != other.weight[i]) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
 
     /**
      * Swap function for efficient swapping during move operations 
