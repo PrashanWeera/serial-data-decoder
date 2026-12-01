@@ -84,7 +84,7 @@ TEST_F(DataCollectorTest, CollectDataTest)
     EXPECT_EQ(expectedData2, tempData);
 
     //Test 04
-    testDataString = "/\\";
+    testDataString = "/TOTAL:  0 Kg\n\\";
     ScaleData expectedData3(0);                
     dataCollector.CollectData(testDataString);
     EXPECT_EQ(expectedData3, tempData);
