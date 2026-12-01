@@ -55,12 +55,14 @@ TEST_F(DataCollectorTest, RegisterDataNotificationTest)
 TEST_F(DataCollectorTest, CollectDataTest) 
 {
     ScaleData tempData(0);
-
+    //Test 01
     ASSERT_TRUE(dataCollector.RegisterDataNotification(
         [&tempData](ScaleData data) {
             tempData = std::move(data);
         }
     ));
+
+    //Test 02
     std::string testDataString = "/\nA    :   1000 Kg\nB    :   2000 Kg\nC    :   3000 Kg\nD    :   4000 Kg\nTOTAL:  10000 Kg\n\\";
     ScaleData expectedData(4);
     expectedData.weight[0] = 1000;
@@ -71,6 +73,7 @@ TEST_F(DataCollectorTest, CollectDataTest)
     dataCollector.CollectData(testDataString);
     EXPECT_EQ(expectedData, tempData);
 
+    //Test 03
     testDataString = "/\nA    :   2000 Kg\nB    :   2000 Kg\nC    :   3000 Kg\nTOTAL:  7000 Kg\n\\";
     ScaleData expectedData2(3);
     expectedData2.weight[0] = 2000;
@@ -80,6 +83,7 @@ TEST_F(DataCollectorTest, CollectDataTest)
     dataCollector.CollectData(testDataString);
     EXPECT_EQ(expectedData2, tempData);
 
+    //Test 04
     testDataString = "/\\";
     ScaleData expectedData3(0);                
     dataCollector.CollectData(testDataString);
