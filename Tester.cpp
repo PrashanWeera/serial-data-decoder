@@ -71,7 +71,7 @@ TEST_F(DataCollectorTest, CollectDataTest)
     dataCollector.CollectData(testDataString);
     EXPECT_EQ(expectedData, tempData);
 
-    testDataString = "/\nA    :   2000 Kg\nB    :   2000 Kg\nC    :   3000 Kg\nTOTAL:  7000 Kg\n";
+    testDataString = "/\nA    :   2000 Kg\nB    :   2000 Kg\nC    :   3000 Kg\nTOTAL:  7000 Kg\n\\";
     ScaleData expectedData2(3);
     expectedData2.weight[0] = 2000;
     expectedData2.weight[1] = 2000;
@@ -80,7 +80,7 @@ TEST_F(DataCollectorTest, CollectDataTest)
     dataCollector.CollectData(testDataString);
     EXPECT_EQ(expectedData2, tempData);
 
-    testDataString = "\\";
+    testDataString = "/\\";
     ScaleData expectedData3(0);                
     dataCollector.CollectData(testDataString);
     EXPECT_EQ(expectedData3, tempData);
